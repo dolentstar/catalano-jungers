@@ -1,0 +1,7 @@
+.lake/
+*.olean
+*.ilean
+*.pdf
+.DS_Store
+__pycache__/
+.ruff_cache/

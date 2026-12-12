@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the exact revision used and the original paper by Catalano and Jungers."
+title: "Reset thresholds for the Catalano–Jungers automata"
+type: software
+authors:
+  - name: dolentstar
+repository-code: "https://github.com/dolentstar/catalano-jungers"
+keywords:
+  - synchronizing automata
+  - reset thresholds
+  - Lean 4
+  - formal verification
+references:
+  - type: conference-paper
+    title: "On Randomized Generation of Slowly Synchronizing Automata"
+    authors:
+      - family-names: Catalano
+        given-names: Costanza
+      - family-names: Jungers
+        given-names: Raphaël M.
+    year: 2018
+    doi: "10.4230/LIPIcs.MFCS.2018.48"
