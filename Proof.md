@@ -1,4 +1,10 @@
-# The two missing reflections
+# Exact reset thresholds for the Catalano–Jungers automata
+
+[Threshold](#the-threshold-formula) · [Extremal arrows](#equality-cases) · [Uniqueness](#uniqueness) · [Subsets](Subsets.md) · [Lean](#formal-correspondence)
+
+For $n\ge 3$, the automaton $A_{ij}$ has state set $\{1,\ldots,n\}$. The letters $a=(2\ 3)(4\ 5)\cdots$ and $b=(1\ 2)(3\ 4)\cdots$ exchange the endpoints of alternate edges of a path. The letter $t$ sends $i$ to $j\ne i$ and fixes the other states. We seek the shortest word mapping all states to one state, and the arrows $i\to j$ for which its length is largest.
+
+## The threshold formula
 
 Write $\lVert x\rVert_m$ for distance from zero in $\mathbb Z/m\mathbb Z$. Label the states $1,\ldots,n$ by $0,1,-1,2,-2,\ldots$ modulo $n$. Thus $\xi(2r)=r$ and $\xi(2r+1)=-r$. In these coordinates the three letters act as
 
@@ -79,6 +85,12 @@ The bound increases strictly over integers $1\le d<n/2$. The largest coprime cho
 
 For even $n$ take the first maximizing arrow $1\to 2d$. For odd $n$ take the last arrow in the first block, $d\to d+1$. These give exactly the four witnesses and values in [Conjecture 16](README.md#theorem). ∎
 
+## Uniqueness
+
+**Corollary.** Every synchronizing $A_{ij}$ has a unique shortest reset word.
+
+A shortest reset word begins and ends with $t$, since an outer permutation block could be deleted. At each intervening stage the two costs have opposite parity. The smaller is at most $2d<n$. For a fixed positive length $\ell<n$, the two alternating words give translations whose offsets differ by $\ell$ if $\ell$ is even, or reflections whose constants differ by $\ell$ if $\ell$ is odd. In either case the maps are distinct modulo $n$. Thus the cheaper block is unique at every stage. ∎
+
 ## The even cycle
 
 In case (5), both letters are alternating perfect matchings of an even cycle. If $i,j$ have the same parity, all letters permute the two parity classes. Otherwise pair each $x$ with $i+j-x$ modulo $n$ in the original labels. The partners have opposite parity, so each matching moves them in opposite directions and preserves their sum. The two matchings permute these pairs and the merge acts within one pair. For $n\ge4$ either partition obstructs synchronization.
@@ -86,3 +98,7 @@ In case (5), both letters are alternating perfect matchings of an even cycle. If
 ## Formal correspondence
 
 [`CJ.reset_iff`](CJ/Conjecture.lean#L174) connects the original forward semantics to the exact budget. The formal lower bound [`CJ.cover`](CJ/Intervals.lean) covers arbitrary reverse traces by intervals, even when some steps shrink the preimage. [`CJ.formula`](CJ/Threshold.lean#L113) writes the identity additively to avoid truncated subtraction on natural numbers. [`CJ.sources`, `CJ.count` and `CJ.onlySteps`](CJ/Extremal.lean) give the equality cases in signed-step coordinates.
+
+[`CJ.targets`](CJ/Targets.lean#L56) expresses the equality cases directly on the original labels. [`CJ.uniqueShortest`](CJ/Unique.lean#L195) reconstructs the forward word from a tight interval cover. Every optimal word agrees with the same reconstruction.
+
+[Continue to subset synchronization and Cardoso’s bound →](Subsets.md)

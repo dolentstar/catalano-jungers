@@ -11,6 +11,6 @@ lake build CJ
 output=$(lake env lean -t0 Audit.lean)
 printf '%s\n' "$output"
 python3 checks/audit.py <<< "$output"
-for check in check inverse subsets maxima; do
+for check in check inverse subsets maxima words covers; do
   python3 -B "checks/$check.py"
 done

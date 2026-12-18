@@ -5,3 +5,6 @@
 .DS_Store
 __pycache__/
 .ruff_cache/
+paper/*.aux
+paper/*.out
+paper/*.log

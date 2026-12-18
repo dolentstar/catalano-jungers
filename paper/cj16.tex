@@ -1,0 +1,321 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in,headheight=14pt,headsep=17pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{heading}{HTML}{607799}
+\definecolor{question}{HTML}{1E559B}
+\definecolor{citation}{HTML}{087323}
+\usepackage[colorlinks,linkcolor=blue!75!black,citecolor=citation,urlcolor=question,
+ pdfauthor={Lorenzo Graziano},pdftitle={Exact Reset Thresholds for the Catalano--Jungers Automata}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{\thesection.\ #1}}
+\fancyhead[L]{\small\color{heading}\nouppercase{\rightmark}}
+\fancyhead[R]{\small\color{heading}\thepage}
+\renewcommand{\headrule}{\color{heading}\hrule height .35pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Zn}{\Z_n}
+\newcommand{\norm}[2]{\lVert #1\rVert_{#2}}
+\newcommand{\rt}{\operatorname{rt}}
+\newcommand{\dist}{\norm{u}{n}}
+\newcommand{\ds}{d_*}
+\newcommand{\rev}{\rho}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lem}[thm]{Lemma}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\title{Exact Reset Thresholds for the Catalano--Jungers Automata}
+\author{Lorenzo Graziano}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two letters exchange the endpoints of alternate edges of a path on $n$ states.
+A third letter sends one state to another and fixes the rest. Which choice
+of the third letter makes a shortest reset word as long as possible?
+
+We determine the reset threshold for every synchronizing choice, proving
+Conjecture~16 of Catalano and Jungers (MFCS 2018). If $\ds$ is the largest
+integer below $n/2$ coprime to $n$, the maximum is
+$n-1+2\ds(n-1-\ds)$, attained by exactly $2\ds$ ordered pairs.
+The proof also gives uniqueness of the shortest reset word for each
+synchronizing automaton and an exact formula for synchronizing a prescribed
+subset.
+\end{abstract}
+
+\section{Introduction}
+
+A reset word maps all states of a deterministic finite automaton to one
+state. Its minimum possible length is the \emph{reset threshold} $\rt(A)$.
+In their search for slowly synchronizing automata, Catalano and
+Jungers~\cite{CJ} found four families built from two alternating matchings
+of a path. They computed the diameters of the square graphs, obtaining
+lower bounds with leading term $n^2/4$. The thresholds they conjectured
+are asymptotically twice as large.
+
+On $Q=\{1,\ldots,n\}$, $n\ge3$, let $A_{ij}$ have letters
+\[
+ a=(2\ 3)(4\ 5)\cdots,\qquad b=(1\ 2)(3\ 4)\cdots,\qquad
+ t\colon i\mapsto j\quad (i\ne j).
+\]
+Unmatched vertices are fixed, and $t$ fixes $Q\setminus\{i\}$.
+This is \cite[Definition~14]{CJ} with $Q_1,Q_2$ as in (4) or (6) there.
+We treat the even cycle (5) in Section~\ref{extreme}.
+
+\smallskip
+\noindent\begin{tikzpicture}
+\node[fill=question!4,draw=question!70,rounded corners=2pt,inner xsep=9pt,inner ysep=6pt,
+ text width=\dimexpr\linewidth-20pt\relax,anchor=west] (q) at (0,0)
+{\small\textcolor{question}{\textbf{Conjecture 16 of \cite{CJ} (equivalent formulation).}}\\[3pt]
+For the orders in Table~\ref{witnesses}, the indicated arrow attains the largest reset threshold
+among synchronizing $A_{ij}$, and the maximum is the value in the last column.};
+\draw[question,line width=2.3pt,line cap=round] ([yshift=1pt]q.south west)--([yshift=-1pt]q.north west);
+\end{tikzpicture}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Family & Order & Arrow $i\to j$ & Reset threshold\\
+\midrule
+$E_n$   & $4k,\ k\ge2$   & $1\to n-2$ & $(n^2-2)/2$\\
+$E'_n$  & $4k+2,\ k\ge2$ & $1\to n-4$ & $(n^2-10)/2$\\
+$O_n$   & $4k+1,\ k\ge1$ & $(n-1)/2\to(n+1)/2$ & $(n^2-1)/2$\\
+$O'_n$  & $4k+3,\ k\ge1$ & $(n-1)/2\to(n+1)/2$ & $(n^2-1)/2$\\
+\bottomrule
+\end{tabular*}
+\caption{The four families of \cite[Conjecture~16]{CJ} and \cite[Conjecture~4.25]{Cat}.}
+\label{witnesses}
+\end{table}
+
+\noindent We classify all maximizing ordered pairs on the original state labels.
+
+\begin{thm}\label{main}
+Let $\ds$ be the largest integer below $n/2$ coprime to $n$.
+Among synchronizing $A_{ij}$ the maximum reset threshold is
+$n-1+2\ds(n-1-\ds)$. The maximizing arrows are
+\[
+ i\longrightarrow 2\ds+1-i\qquad(1\le i\le\ds)
+\]
+and their images under the reversal $\rev(x)=n+1-x$.
+\end{thm}
+
+\section{The cost of one more state}\label{cost}
+
+Write $\Z_m=\Z/m\Z$ and let $\norm{x}{m}$ be the least absolute value
+of an integer representing $x$. Label the path by $0,1,-1,2,-2,\ldots$
+in $\Zn$, so that $\xi(2r)=r$ and $\xi(2r+1)=-r$.
+With $p=\xi(i)$ and $u=\xi(j)-p$ the letters become
+\[
+ a(x)=-x,\qquad b(x)=1-x,\qquad t\colon p\mapsto p+u.
+\]
+Put $d=\dist$. For $c\in\Zn$ set
+$L(c)=\norm{2c-1}{2n}$ and $F(c)=\min\{2d,L(c)\}$.
+
+\begin{thm}\label{exact}
+The automaton $A_{ij}$ synchronizes if and only if $u$ is a unit in
+$\Zn$. In that case
+\begin{equation}\label{formula}
+ \rt(A_{ij})=n-1+2d(n-d)-F(2p)-F(2p+u).
+\end{equation}
+\end{thm}
+
+If $h=\gcd(u,n)>1$, all three letters induce permutations modulo $h$,
+precluding a reset. Suppose henceforth that $u$ is a unit. In the cyclic
+order of step $u$ the two reflections reverse orientation and $t$ collapses
+one edge. Thus $A_{ij}$ is weakly orientable in the sense of~\cite{Volkov}.
+The key observation is that every growth in a shortest backward search
+fixes the entire interval, including its position.
+
+\paragraph{Backward images.}
+Start from the common image of a set $S$, $|S|\ge2$, under a shortest
+word constant on $S$. Read the word backwards, taking full preimages.
+The final set need only contain $S$. Taking the preimage under $t$ changes
+membership only at $p$. If the set fails to grow, its preimage is a
+subset of it. Deleting this occurrence of $t$ would then preserve the
+final containment by monotonicity.
+A permutation suffix in the original word could also be deleted. The first backward step thus takes $\{p+u\}$ to $I_2$, where
+\[
+ I_k=\{p+ru:0\le r<k\}.
+\]
+
+Between growths the reflections carry intervals to intervals.
+To grow, an interval must contain $p+u$ and omit its predecessor $p$.
+It must therefore start at $p+u$. By induction every further growth has
+the form
+\begin{equation}\label{stage}
+ I_k\ \xrightarrow{\ g\ }\ I_k+u\
+ \xrightarrow{\ t^{-1}\ }\ I_{k+1},\qquad 2\le k<n .
+\end{equation}
+The dihedral map $g$ takes $p$ to the first or the last point of $I_k+u$
+according to its orientation. Hence there are exactly two choices,
+\[
+ x\mapsto x+u\qquad\text{and}\qquad x\mapsto 2p+ku-x .
+\]
+Both give the same interval after growth, so each stage can be optimized
+independently.
+
+\paragraph{Word lengths.}
+Cancelling equal neighbours in a word over $a,b$ leaves an alternating
+word. Length $2s$ gives translations by $\pm s$, and length $2s+1$ gives
+reflections $x\mapsto c-x$ with $c=-s$ or $s+1$. Thus the minimum
+lengths for translation by $v$ and reflection with constant $c$ are
+$2\norm{v}{n}$ and $L(c)$, respectively. Including the final $t$, stage~\eqref{stage}
+therefore costs $1+F(2p+ku)$.
+
+\begin{proof}[Proof of Theorem~\ref{exact}]
+For $S=Q$ no permutation is needed after the last growth.
+Conversely, using the cheaper map at each stage constructs a reset word.
+Thus
+\[
+ \rt(A_{ij})=n-1+\sum_{k=2}^{n-1}F(2p+ku).
+\]
+Since $u$ is a unit, only the terms at $2p$ and $2p+u$ are missing from
+the sum over $\Zn$. The residues $2c-1$ run through the odd points of
+$\Z_{2n}$. Each odd distance below $2d$ occurs twice, whence
+\[
+ \sum_{c\in\Zn}F(c)
+ =2dn-2\sum_{s=0}^{d-1}\bigl(2d-(2s+1)\bigr)=2d(n-d).
+\]
+Subtracting the two missing terms gives~\eqref{formula}.
+\end{proof}
+
+\begin{cor}\label{unique}
+Every synchronizing $A_{ij}$ has a unique shortest reset word.
+\end{cor}
+\begin{proof}
+At each stage the two costs have opposite parity. The smaller is at most
+$2d<n$. At any positive length below $n$ the two alternating words give
+distinct maps, by the formulas above. Thus each intervening block is forced.
+\end{proof}
+
+\section{The extremal arrows}\label{extreme}
+\begin{proof}[Proof of Theorem~\ref{main}]
+The two omitted terms in~\eqref{formula} correspond to the odd points
+\[
+ A=4p-1,\qquad B=A+2u\quad\text{in }\Z_{2n}.
+\]
+Their distance is $2d<n$. The sum of their distances to zero, each capped
+at $2d$, is at least $2d$. Indeed, if either distance reaches the cap the
+other is positive. Otherwise the claim is the triangle inequality.
+Equality holds precisely when the shorter arc from $A$ to $B$ contains
+zero. Hence
+\begin{equation}\label{envelope}
+ \rt(A_{ij})\le n-1+2d(n-1-d)
+ =\tfrac12\bigl(n^2-1-(n-1-2d)^2\bigr).
+\end{equation}
+
+Fix an admissible $d$. From $A$ the two choices $u=\pm d$ give arcs of
+length $2d$ in opposite directions. Exactly one contains zero if
+$\norm{A}{2n}<2d$, and neither does otherwise. Since
+$4\xi(i)-1=(-1)^i(2i-1)$ modulo $2n$, the eligible sources are the first
+and last $d$ vertices. For $1\le i\le d$ the target $j=2d+1-i$ gives
+$u=(-1)^{i+1}d$, the required direction. Reversing the path preserves
+the two matchings as an unordered pair and supplies the remaining $d$
+arrows.
+
+The bound in~\eqref{envelope} increases strictly over the integers
+$1\le d<n/2$. Its maximum is therefore attained exactly at $d=\ds$
+with the $2\ds$ arrows just described.
+\end{proof}
+
+For odd $n$ we have $\ds=(n-1)/2$. For even $n$ the largest odd integer
+below $n/2$ is coprime to $n$, since any common divisor divides $2$ or
+$4$. Thus $\ds=n/2-1$ for $4\mid n$ and $\ds=n/2-2$ for
+$n\equiv2\pmod4$. Inserting these values in~\eqref{envelope} and taking
+$i=\ds$ for odd $n$ and $i=1$ for even $n$ proves the assertions in
+Table~\ref{witnesses}.
+
+\paragraph{The even cycle.}
+In case (5) of~\cite{CJ}, $a$ also exchanges $1$ and $n$, where $n\ge4$
+is even. If $i,j$ have the same parity, all three letters permute the two
+parity classes. Otherwise partition the vertices into pairs
+$\{x,i+j-x\}$ modulo $n$. The partners have opposite parity, so each
+matching moves them in opposite directions and preserves their sum.
+The letter $t$ acts within one pair. In either case the induced action
+on the blocks is by permutations, ruling out synchronization.
+
+\section{Synchronizing a subset}\label{subsets}
+
+Retain the assumption that $u$ is a unit. Write $\rt(S)$ for the minimum length of a word
+constant on $S\subseteq\Zn$. For $2\le k\le n$ put
+\[
+ P_k=k-1+\sum_{r=2}^{k-1}F(2p+ru).
+\]
+This is the cost through the growth producing $I_k$ in~\eqref{stage}.
+For a proper interval of length $k$, translation and reflection give
+two ways to place its first point at $x$.
+
+\begin{prop}\label{sub}
+For $|S|\ge 2$,
+\[
+ \rt(S)=\min_{\substack{2\le k\le n,\ x\in\Zn\\
+ S\subseteq\{x,x+u,\ldots,x+(k-1)u\}}}
+ \left(P_k+\min\{2\norm{x-p}{n},\,L(x+p+(k-1)u)\}\right).
+\]
+\end{prop}
+\begin{proof}
+Stop the backward reading of a shortest word just after its last growth,
+at $I_k$. For $k<n$ the remaining block translates by $x-p$ or reflects with
+constant $x+p+(k-1)u$. For $k=n$ choose $x=p$ at zero cost.
+Conversely, each covering interval can be reached by the optimal growth
+steps followed by the cheaper placement. Reversing the construction
+gives a word constant on $S$.
+\end{proof}
+
+\newpage
+\markboth{4. Synchronizing a subset}{4. Synchronizing a subset}
+\noindent\textbf{Cardoso's bound.}\quad
+For this family the bound of \cite[Conjecture~5.1.1]{Car} for $m$-element
+subsets, $m\ge1$, follows without optimizing the placement. It reads
+\[
+ \rt(S)\le B_m=(n-1)^2-(q-1)(2n-mq-1),\qquad q=\lceil n/m\rceil .
+\]
+Indeed the subtracted term is the maximum of $r(2n-1-m(r+1))$
+over nonnegative integers $r$, since the increment from $r-1$ to $r$ is $2n-1-2mr$.
+Each term in this maximum is nonincreasing in $m$, so $B_m$ is nondecreasing.
+The singleton case is immediate from $B_1=0$. For pairs, $B_2=\binom n2$
+suffices since a shortest merging word visits no unordered pair twice. For $m\ge3$,
+\[
+ \rt(S)\le\rt(A_{ij})\le\lfloor n^2/2\rfloor
+ \le\lfloor 2n(n-1)/3\rfloor=B_3\le B_m,
+\]
+where the identity for $B_3$ follows by reducing $n$ modulo three.
+
+\paragraph{Formal verification.}
+The accompanying Lean~4 development~\cite{Lean} proves Conjecture~16
+and classifies the extremal arrows on the original labels
+(\texttt{CJ.Conjecture16}, \texttt{CJ.targets}).
+For Corollary~\ref{unique}, \texttt{CJ.uniqueShortest} reconstructs the
+word from an interval cover attaining the lower bound.
+The development also verifies the threshold formula, the even-cycle
+obstruction, the subset criterion in backward form and Cardoso's bound
+for this family.
+
+\paragraph{Use of AI.}
+I used AI tools to help develop the proofs, formalize them in Lean
+and prepare the manuscript.
+
+\begingroup\small
+\begin{thebibliography}{Gra}
+\setlength{\itemsep}{3pt}
+\bibitem[Car14]{Car} \^Angela F. P. Cardoso.
+\href{https://repositorio-aberto.up.pt/bitstreams/163bc2a4-5105-44ee-a4e5-1e877926dcda/download}{\emph{The \v Cern\'y Conjecture and Other Synchronization Problems}}.
+PhD thesis, Universidade do Porto, 2014.
+\bibitem[Cat19]{Cat} Costanza Catalano.
+\href{https://iris.gssi.it/handle/20.500.12571/9726}{\emph{Probabilistic Methods for Primitive Matrix Semigroups}}.
+PhD thesis, Gran Sasso Science Institute, 2019.
+\bibitem[CJ18]{CJ} Costanza Catalano and Rapha\"el M. Jungers.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2018.48}{On randomized generation of slowly synchronizing automata}.
+In \emph{MFCS 2018}, LIPIcs 117, 48:1--48:16, 2018.
+\bibitem[Gra]{Lean} Lorenzo Graziano. \emph{Reset thresholds for the Catalano--Jungers automata}.
+Supplementary Lean 4.19.0 source files.
+\bibitem[Vol22]{Volkov} Mikhail V. Volkov.
+\href{https://www.mathnet.ru/eng/rm10005}{Synchronization of finite automata}.
+\emph{Russian Mathematical Surveys} 77(5), 819--891, 2022.
+\end{thebibliography}
+\endgroup
+\end{document}

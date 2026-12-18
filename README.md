@@ -1,9 +1,9 @@
 # Reset thresholds for the Catalano–Jungers automata
 
 [![Verify](https://github.com/dolentstar/catalano-jungers/actions/workflows/verify.yml/badge.svg)](https://github.com/dolentstar/catalano-jungers/actions/workflows/verify.yml)
-[Lean 4.19.0](lean-toolchain) · [Proof](Proof.md) · [Formal statement](CJ/Conjecture.lean#L187) · [Axiom audit](Audit.lean)
+[Read the proof](Proof.md) · [Subset synchronization](Subsets.md) · [Paper (PDF)](https://github.com/dolentstar/catalano-jungers/releases/download/v1.0.0/cj16.pdf) · [LaTeX](paper/cj16.tex) · [Lean 4.19.0](CJ.lean)
 
-A Lean 4 proof of **Conjecture 16** of [Catalano and Jungers, MFCS 2018](https://doi.org/10.4230/LIPIcs.MFCS.2018.48). We compute the reset threshold of every synchronizing member of the family and characterize all maximizing ordered pairs.
+A Lean 4 proof of **Conjecture 16** of [Catalano and Jungers, MFCS 2018](https://doi.org/10.4230/LIPIcs.MFCS.2018.48). We compute the reset threshold of every synchronizing member of the family, characterize all maximizing ordered pairs and prove that every synchronizing member has a unique shortest reset word.
 
 <details>
 <summary>What does the theorem say?</summary>
@@ -39,6 +39,8 @@ $$
 
 The [proof](Proof.md) derives the individual thresholds and the equality cases from a single interval argument. The [subset theorem](Subsets.md) also implies Cardoso's bound on this family.
 
+**Uniqueness.** Each synchronizing automaton has exactly one shortest reset word over the given three-letter alphabet. The [argument](Proof.md#uniqueness) uses the opposite parities of the two possible costs at each stage.
+
 ## Verification
 
 With [elan](https://github.com/leanprover/elan), Git, Bash and Python 3.10+ on Linux or macOS, run
@@ -57,12 +59,14 @@ The first run downloads the pinned toolchain and dependencies. The script builds
 | [Intervals](CJ/Intervals.lean) | `forced`, `cover`, `lower`, `upper` |
 | [Threshold](CJ/Threshold.lean) | `formula`, `bound`, `winner` |
 | [Extremal pairs](CJ/Extremal.lean) | `onlySteps`, `sources`, `count` |
+| [Extremal arrows](CJ/Targets.lean) | `targets` |
+| [Shortest words](CJ/Unique.lean) | `Shortest`, `uniqueShortest` |
 | [Subsets](CJ/Subsets.lean) | `subsets`, `pairBound`, `CardosoFamily` |
 
-The formal classification uses the two signed steps and counts the admissible sources. The explicit arrow list above is derived in [the proof](Proof.md#equality-cases). The [finite checks](checks/) test both descriptions against the original transitions.
+See the [axiom audit](Audit.lean) and [computational checks](checks/) for the verification details. To build the paper, run `pdflatex cj16.tex` twice in `paper/`.
 
 ## Provenance
 
 The conjecture is due to Costanza Catalano and Raphaël M. Jungers. See [Definition 14 and Conjecture 16](https://drops.dagstuhl.de/storage/00lipics/lipics-vol117-mfcs2018/LIPIcs.MFCS.2018.48/LIPIcs.MFCS.2018.48.pdf#page=13) and [Catalano's doctoral thesis, Conjecture 4.25](https://iris.gssi.it/handle/20.500.12571/9726).
 
-The mathematical argument, formalization and exposition were developed with OpenAI Codex. This repository is open for independent review. No claim of historical priority is made.
+AI tools assisted with the mathematical argument, the Lean formalization and the writing.
